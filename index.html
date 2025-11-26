@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glasscord - Modern Discord Clone</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="/socket.io/socket.io.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Glass Background Effects -->
+    <div class="glass-background">
+        <div class="floating-orbs">
+            <div class="orb orb-1"></div>
+            <div class="orb orb-2"></div>
+            <div class="orb orb-3"></div>
+            <div class="orb orb-4"></div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Left Sidebar - Server List -->
+        <div class="sidebar-left">
+            <div class="server-list">
+                <div class="server-icon home active" id="friendsBtn" title="Friends">
+                    <div class="glass-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                </div>
+                <div class="server-separator"></div>
+                <div class="server-icon add-server" id="addServerBtn" title="Add Server">
+                    <div class="glass-icon">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Panel - Channels/DMs -->
+        <div class="panel-middle">
+            <div class="server-header">
+                <div class="server-info">
+                    <div class="server-name" id="serverName">Friends</div>
+                    <div class="server-actions">
+                        <button class="action-btn" title="Notifications">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                        <button class="action-btn" title="Settings">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DM List View -->
+            <div id="dmListView" class="dm-list-view">
+                <div class="search-bar">
+                    <div class="glass-input">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Find or start a conversation">
+                    </div>
+                </div>
+                
+                <div class="channel-category">
+                    <div class="category-header">
+                        <i class="fas fa-comment-dots"></i>
+                        <span>Direct Messages</span>
+                    </div>
+                    <div id="dmList" class="dm-list">
+                        <!-- DM items will be added here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Channels View -->
+            <div id="channelsView" class="channels-view" style="display: none;">
+                <div class="channels-container">
+                    <div class="channel-category">
+                        <div class="category-header">
+                            <i class="fas fa-hashtag"></i>
+                            <span>Text Channels</span>
+                        </div>
+                        <div class="channel text-channel active" data-channel="general">
+                            <i class="fas fa-hashtag"></i>
+                            <span>general</span>
+                        </div>
+                        <div class="channel text-channel" data-channel="random">
+                            <i class="fas fa-hashtag"></i>
+                            <span>random</span>
+                        </div>
+                    </div>
+                    
+                    <div class="channel-category">
+                        <div class="category-header">
+                            <i class="fas fa-microphone-alt"></i>
+                            <span>Voice Channels</span>
+                        </div>
+                        <div class="channel voice-channel" data-channel="voice-1">
+                            <i class="fas fa-volume-up"></i>
+                            <span>General Voice</span>
+                        </div>
+                        <div class="channel voice-channel" data-channel="voice-2">
+                            <i class="fas fa-volume-up"></i>
+                            <span>Gaming</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Panel -->
+            <div class="user-panel">
+                <div class="user-info">
+                    <div class="user-avatar glass-avatar">
+                        <span>U</span>
+                        <div class="status-indicator online"></div>
+                    </div>
+                    <div class="user-details">
+                        <div class="username">User#0001</div>
+                        <div class="user-status">Online</div>
+                    </div>
+                </div>
+                
+                <div class="user-controls">
+                    <button class="control-btn" id="muteBtn" title="Mute">
+                        <div class="glass-icon">
+                            <i class="fas fa-microphone"></i>
+                        </div>
+                    </button>
+                    <button class="control-btn" id="deafenBtn" title="Deafen">
+                        <div class="glass-icon">
+                            <i class="fas fa-headphones"></i>
+                        </div>
+                    </button>
+                    <button class="control-btn" id="settingsBtn" title="Settings">
+                        <div class="glass-icon">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Chat View -->
+            <div id="chatView" class="chat-view" style="display: none;">
+                <div class="chat-header">
+                    <div class="channel-info" id="chatHeaderInfo">
+                        <!-- Dynamic header content -->
+                    </div>
+                    <div class="chat-controls">
+                        <button class="icon-btn" id="membersBtn" title="Members">
+                            <div class="glass-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </button>
+                        <button class="icon-btn" id="callBtn" title="Call">
+                            <div class="glass-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="messages" id="messagesContainer"></div>
+                
+                <div class="message-input-container">
+                    <div class="glass-input message-input-wrapper">
+                        <button class="input-btn">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <input type="text" id="messageInput" placeholder="Message..." />
+                        <button class="input-btn emoji-btn">
+                            <i class="far fa-smile"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Friends View -->
+            <div id="friendsView" class="friends-main-view">
+                <div class="friends-header">
+                    <div class="friends-tabs">
+                        <button class="friends-tab active" data-tab="online">
+                            <i class="fas fa-circle"></i> Online
+                        </button>
+                        <button class="friends-tab" data-tab="all">
+                            <i class="fas fa-users"></i> All
+                        </button>
+                        <button class="friends-tab" data-tab="pending">
+                            <i class="fas fa-clock"></i> Pending
+                        </button>
+                        <button class="friends-tab" data-tab="add">
+                            <i class="fas fa-user-plus"></i> Add Friend
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="friends-content-wrapper">
+                    <div id="friendsOnline" class="friends-list active-tab"></div>
+                    <div id="friendsAll" class="friends-list"></div>
+                    <div id="friendsPending" class="friends-list"></div>
+                    <div id="friendsAdd" class="friends-list">
+                        <div class="add-friend-form">
+                            <div class="form-header">
+                                <h3>Add Friend</h3>
+                                <p>Search and connect with friends</p>
+                            </div>
+                            <div class="glass-input">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchUserInput" placeholder="Search username" />
+                            </div>
+                            <button id="searchUserBtn" class="glass-btn">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                            <div id="searchResults"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice/Video Call Interface -->
+    <div id="callInterface" class="call-interface hidden">
+        <div class="call-header">
+            <div class="call-channel-name">Voice Channel</div>
+            <div class="call-actions">
+                <button class="action-btn" id="toggleVideoBtn" title="Toggle Video">
+                    <div class="glass-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                </button>
+                <button class="action-btn" id="toggleAudioBtn" title="Toggle Audio">
+                    <div class="glass-icon">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                </button>
+                <button class="action-btn" id="toggleScreenBtn" title="Share Screen">
+                    <div class="glass-icon">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                </button>
+                <button class="action-btn close-btn" id="closeCallBtn" title="End Call">
+                    <div class="glass-icon">
+                        <i class="fas fa-phone-slash"></i>
+                    </div>
+                </button>
+            </div>
+        </div>
+        
+        <div class="call-participants">
+            <div class="participant local-participant">
+                <video id="localVideo" autoplay muted playsinline></video>
+                <div class="participant-name">You</div>
+            </div>
+            <div id="remoteParticipants"></div>
+        </div>
+    </div>
+
+    <!-- Incoming Call Notification -->
+    <div id="incomingCall" class="incoming-call hidden">
+        <div class="incoming-call-content">
+            <div class="caller-info">
+                <div class="caller-avatar glass-avatar">
+                    <span>U</span>
+                </div>
+                <div class="caller-name">Unknown User</div>
+            </div>
+            <p>is calling you...</p>
+            <div class="incoming-call-actions">
+                <button id="acceptCallBtn" class="call-action-btn accept">
+                    <i class="fas fa-phone"></i> Accept
+                </button>
+                <button id="rejectCallBtn" class="call-action-btn reject">
+                    <i class="fas fa-phone-slash"></i> Decline
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emoji Picker -->
+    <div class="emoji-picker hidden">
+        <div class="emoji-categories">
+            <button class="category-btn active" data-category="smileys">😀</button>
+            <button class="category-btn" data-category="people">🙂</button>
+            <button class="category-btn" data-category="animals">🐶</button>
+            <button class="category-btn" data-category="food">🍕</button>
+            <button class="category-btn" data-category="activities">⚽</button>
+        </div>
+        <div class="emoji-grid">
+            <!-- Emoji will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="performance.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
